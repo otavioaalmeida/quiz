@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Seu Perfil de Emagrecimento</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .quiz-container {
+            transition: opacity 0.5s ease-in-out;
+        }
+        .option-button {
+            transition: background-color 0.2s, transform 0.2s;
+        }
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .progress-bar-inner {
+            transition: width 0.5s ease-out;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .fade-out {
+            animation: fadeOut 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeOut {
+            from { opacity: 1; transform: translateY(0); }
+            to { opacity: 0; transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 flex items-center justify-center min-h-screen p-4">
+
+    <div id="quiz-app" class="w-full max-w-2xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-10">
+        
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center fade-in">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-emerald-600 mb-2">Qual é o seu "Ponto Cego" no Emagrecimento?</h1>
+            <p class="text-gray-600 mb-6 md:text-lg">Descubra o que realmente está te impedindo de alcançar seus objetivos. São apenas 5 perguntas rápidas!</p>
+            <button id="start-btn" class="w-full md:w-auto bg-emerald-500 text-white font-bold py-3 px-8 rounded-lg text-lg hover:bg-emerald-600 transition-colors shadow-md hover:shadow-lg">Começar o Desafio</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span id="progress-text" class="text-sm font-medium text-gray-500">Pergunta 1 de 5</span>
+                    <span id="motivational-text" class="text-sm font-bold text-emerald-500"></span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2.5">
+                    <div id="progress-bar" class="bg-emerald-500 h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div id="quiz-container" class="quiz-container">
+                <h2 id="question-title" class="text-2xl md:text-3xl font-bold mb-6 text-center"></h2>
+                <div id="options-container" class="grid grid-cols-1 gap-4">
+                    <!-- Options will be injected here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center">
+             <div id="result-content" class="fade-in">
+                <div id="result-icon" class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl"></div>
+                <h2 id="result-title" class="text-2xl md:text-3xl font-extrabold mb-3"></h2>
+                <p id="result-description" class="text-gray-600 mb-8 md:text-lg"></p>
+                <a id="result-cta" href="#" target="_blank" class="block w-full md:w-auto max-w-md mx-auto bg-emerald-500 text-white font-bold py-4 px-8 rounded-lg text-lg hover:bg-emerald-600 transition-colors shadow-lg hover:shadow-xl">
+                    <!-- CTA Text will be injected here -->
+                </a>
+             </div>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- QUIZ DATA ---
+            const quizData = {
+                questions: [
+                    {
+                        question: "Como você descreveria sua relação com a comida hoje?",
+                        options: [
+                            { text: "Sigo dietas restritivas, mas sempre acabo exagerando depois.", profile: "estrategista" },
+                            { text: "Como de forma saudável, mas o estresse me faz buscar doces e besteiras.", profile: "emocional" },
+                            { text: "Tenho dificuldade em organizar minhas refeições e acabo comendo o que é mais prático.", profile: "desorganizado" },
+                            { text: "Amo comer e não quero abrir mão dos prazeres da vida, mesmo querendo emagrecer.", profile: "estrategista" }
+                        ]
+                    },
+                    {
+                        question: "Qual seu maior desafio com atividade física?",
+                        options: [
+                            { text: "Falta de tempo. Minha rotina é muito corrida.", profile: "desorganizado" },
+                            { text: "Falta de motivação. Começo, mas não consigo manter a consistência.", profile: "emocional" },
+                            { text: "Não gosto ou me sinto perdido(a) na academia.", profile: "desorganizado" },
+                            { text: "Eu me exercito, mas não vejo os resultados que espero e desanimo.", profile: "estrategista" }
+                        ]
+                    },
+                    {
+                        question: "O que mais te frustra no processo de emagrecimento?",
+                        options: [
+                            { text: "A lentidão dos resultados. Queria que fosse mais rápido.", profile: "estrategista" },
+                            { text: "Sentir culpa toda vez que como algo 'fora da dieta'.", profile: "emocional" },
+                            { text: "A dificuldade de conciliar a vida social com a alimentação saudável.", profile: "desorganizado" },
+                            { text: "A sensação de estar sempre em uma 'luta' contra a balança.", profile: "emocional" }
+                        ]
+                    },
+                    {
+                        question: "Se você pudesse estalar os dedos e mudar algo, o que seria?",
+                        options: [
+                            { text: "Ter mais disciplina para seguir o plano sem falhar.", profile: "estrategista" },
+                            { text: "Não usar a comida como uma válvula de escape para minhas emoções.", profile: "emocional" },
+                            { text: "Ter um plano claro e simples de seguir, sem complicações.", profile: "desorganizado" },
+                            { text: "Ter mais paciência e conseguir curtir o processo.", profile: "emocional" }
+                        ]
+                    },
+                    {
+                        question: "Qual seu principal objetivo ao emagrecer?",
+                        options: [
+                            { text: "Recuperar a autoestima e me sentir bem com meu corpo.", profile: "emocional" },
+                            { text: "Ter mais energia e disposição para as tarefas do dia a dia.", profile: "desorganizado" },
+                            { text: "Melhorar minha saúde e prevenir doenças futuras.", profile: "desorganizado" },
+                            { text: "Alcançar uma meta de peso específica que estabeleci.", profile: "estrategista" }
+                        ]
+                    }
+                ],
+                results: {
+                    estrategista: {
+                        icon: "🎯",
+                        bgColor: "bg-blue-100",
+                        textColor: "text-blue-600",
+                        title: "Seu Perfil: O Estrategista Frustrado",
+                        description: "Você tem foco e determinação, mas sua abordagem 'tudo ou nada' pode estar te sabotando. Dietas muito restritivas geram compulsão e frustração. Seu 'ponto cego' é a falta de flexibilidade. Você precisa de um método que permita emagrecer sem abrir mão do prazer de comer.",
+                        ctaText: "Descubra como Emagrecer com Flexibilidade",
+                        ctaLink: "https://pay.cakto.com.br/yf4hqf2_543835"
+                    },
+                    emocional: {
+                        icon: "❤️‍🩹",
+                        bgColor: "bg-purple-100",
+                        textColor: "text-purple-600",
+                        title: "Seu Perfil: O Emocional",
+                        description: "Sua maior batalha não é com a comida, mas com suas emoções. O estresse, a ansiedade e a culpa guiam suas escolhas alimentares. Seu 'ponto cego' é a fome emocional. Você precisa de ferramentas para nutrir sua mente e, consequentemente, seu corpo.",
+                        ctaText: "Liberte-se da Fome Emocional",
+                        ctaLink: "https://pay.cakto.com.br/hu7kcba_543872"
+                    },
+                    desorganizado: {
+                        icon: "🗺️",
+                        bgColor: "bg-orange-100",
+                        textColor: "text-orange-600",
+                        title: "Seu Perfil: O Desorganizado Brilhante",
+                        description: "Você tem a vontade, mas a rotina corrida e a falta de um plano claro te atrapalham. Você acaba optando pelo mais fácil, não pelo melhor. Seu 'ponto cego' é a falta de um método simples e prático. Você precisa de um passo a passo que se encaixe na sua vida.",
+                        ctaText: "Receba seu Plano de Ação Simplificado",
+                        ctaLink: "https://pay.cakto.com.br/3ce56ts_543879"
+                    }
+                }
+            };
+
+            // --- DOM ELEMENTS ---
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const resultScreen = document.getElementById('result-screen');
+            const startBtn = document.getElementById('start-btn');
+            const questionTitle = document.getElementById('question-title');
+            const optionsContainer = document.getElementById('options-container');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const motivationalText = document.getElementById('motivational-text');
+            const quizContainer = document.getElementById('quiz-container');
+
+            // --- STATE ---
+            let currentQuestionIndex = 0;
+            let userAnswers = [];
+
+            // --- FUNCTIONS ---
+            function startQuiz() {
+                startScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                quizScreen.classList.add('fade-in');
+                showQuestion();
+            }
+
+            function showQuestion() {
+                // Clear previous content and apply fade-in animation
+                quizContainer.classList.remove('fade-in');
+                quizContainer.style.opacity = '0';
+                
+                setTimeout(() => {
+                    const currentQuestion = quizData.questions[currentQuestionIndex];
+                    questionTitle.textContent = currentQuestion.question;
+                    optionsContainer.innerHTML = '';
+
+                    currentQuestion.options.forEach(option => {
+                        const button = document.createElement('button');
+                        button.textContent = option.text;
+                        button.classList.add('option-button', 'w-full', 'text-left', 'p-4', 'md:p-5', 'bg-gray-100', 'rounded-lg', 'hover:bg-emerald-100', 'border-2', 'border-transparent', 'focus:border-emerald-500', 'focus:ring-2', 'focus:ring-emerald-300', 'text-gray-700', 'font-medium');
+                        button.onclick = () => selectOption(option.profile);
+                        optionsContainer.appendChild(button);
+                    });
+
+                    updateProgress();
+                    
+                    quizContainer.style.opacity = '1';
+                    quizContainer.classList.add('fade-in');
+                }, 300); // Wait for fade-out to complete
+            }
+
+            function selectOption(profile) {
+                userAnswers.push(profile);
+                currentQuestionIndex++;
+
+                // Apply fade-out animation
+                quizContainer.classList.add('fade-out');
+
+                setTimeout(() => {
+                    quizContainer.classList.remove('fade-out');
+                    if (currentQuestionIndex < quizData.questions.length) {
+                        showQuestion();
+                    } else {
+                        showResult();
+                    }
+                }, 500); // Match animation duration
+            }
+
+            function updateProgress() {
+                const totalQuestions = quizData.questions.length;
+                const progressPercentage = ((currentQuestionIndex) / totalQuestions) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+                progressText.textContent = `Pergunta ${currentQuestionIndex + 1} de ${totalQuestions}`;
+
+                // Gamification messages
+                if (currentQuestionIndex === 1) motivationalText.textContent = "Ótimo começo!";
+                else if (currentQuestionIndex === Math.floor(totalQuestions / 2)) motivationalText.textContent = "Na metade do caminho!";
+                else if (currentQuestionIndex === totalQuestions - 1) motivationalText.textContent = "Quase lá!";
+                else motivationalText.textContent = "";
+
+                // Animate progress bar fill
+                setTimeout(() => {
+                    const nextProgressPercentage = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+                    progressBar.style.width = `${nextProgressPercentage}%`;
+                }, 100);
+            }
+
+            function showResult() {
+                const finalProfile = calculateProfile();
+                const resultData = quizData.results[finalProfile];
+
+                document.getElementById('result-icon').textContent = resultData.icon;
+                document.getElementById('result-icon').className += ` ${resultData.bgColor} ${resultData.textColor}`;
+                document.getElementById('result-title').textContent = resultData.title;
+                document.getElementById('result-description').textContent = resultData.description;
+                
+                const ctaButton = document.getElementById('result-cta');
+                ctaButton.textContent = resultData.ctaText;
+                ctaButton.href = resultData.ctaLink;
+
+                quizScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+            }
+
+            function calculateProfile() {
+                const counts = userAnswers.reduce((acc, profile) => {
+                    acc[profile] = (acc[profile] || 0) + 1;
+                    return acc;
+                }, {});
+
+                return Object.keys(counts).reduce((a, b) => counts[a] > counts[b] ? a : b);
+            }
+
+            // --- EVENT LISTENERS ---
+            startBtn.addEventListener('click', startQuiz);
+        });
+    </script>
+</body>
+</html>
